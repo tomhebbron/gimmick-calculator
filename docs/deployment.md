@@ -20,22 +20,18 @@ A long press on **+** freezes a target minute. The app encodes local day, month,
 
 ## Release
 
-Cloudflare Pages serves **pocket-sums-27** by direct upload. Both [the custom domain](https://calculator.adjacentpossibles.co.uk) and [the Pages address](https://pocket-sums-27.pages.dev) serve the same project. Each origin has its own offline cache and Home Screen installation.
+Cloudflare Pages watches this repository through the GitHub App. The project is [gimmick-calculator](https://gimmick-calculator.pages.dev). The production address is [calculator.adjacentpossibles.co.uk](https://calculator.adjacentpossibles.co.uk).
 
-1. Change the cache version in `public/sw.js` whenever a cached file changes. Update the install list if you add assets.
-2. Run the checks above. With Wrangler authenticated to the project account, deploy a preview from the repository root.
+| Push to | Result |
+| --- | --- |
+| A feature branch | Preview URL under the Pages project's Deployments tab |
+| `main` | Production deployment after both checks pass |
 
-   ```sh
-   npx wrangler pages deploy public --project-name pocket-sums-27 --branch preview
-   ```
+Cloudflare runs `node tests/calculator.cjs && node --check public/sw.js` from the repository root. Only `public/` is published. No deployment token is required in GitHub.
 
-3. Open the preview on a phone. Test ordinary addition, the fixed rehearsal, a short entry completed by tapping the display and a live minute change. Reopen offline after one online launch.
-4. Release the same files to production.
+1. When cached files change, bump the cache version in `public/sw.js`. Update the install list for new assets.
+2. Push a branch and open its preview on a phone. Test ordinary addition, the fixed rehearsal, display recovery and a live minute change.
+3. Merge to main. Match the production deployment's commit hash to GitHub before checking the custom domain.
+4. Open the installed app online before testing offline. Preview and production have separate caches.
 
-   ```sh
-   npx wrangler pages deploy public --project-name pocket-sums-27 --branch main
-   ```
-
-5. Check the custom domain over HTTPS. Repeat the rehearsal from the Home Screen. If necessary, roll back to the previous successful production deployment in Cloudflare Pages and reopen online.
-
-Only upload `public/`. A Git push alone does not publish a release.
+If a build fails, inspect the Pages build log. If a successful release breaks the routine, roll back to the previous working production deployment in Pages and revert the offending change in GitHub before the next push.
